@@ -1,3 +1,5 @@
+import { MAX_DURATION } from "./calendar.js?v=1.4-20261101b";
+
 export const memberName = (name) =>
   String(name || "").replace(/[a-z]/g, (c) => c.toUpperCase());
 export function groupDay(events) {
@@ -13,8 +15,15 @@ export function groupDay(events) {
     ),
   }));
 }
-export const newEventStatus = (start, now = Date.now()) =>
-  Date.parse(start) <= now ? "ended" : "scheduled";
+const startTime = (start) => start instanceof Date ? start.getTime() : Date.parse(start);
+export function canRegisterLive(start, now = Date.now()) {
+  const age = now - startTime(start);
+  return age >= 0 && age < MAX_DURATION;
+}
+export function newEventStatus(start, now = Date.now(), liveNow = false) {
+  if (liveNow && canRegisterLive(start, now)) return "scheduled";
+  return startTime(start) <= now ? "ended" : "scheduled";
+}
 export function duplicates(events, item) {
   return events.filter(
     (e) =>

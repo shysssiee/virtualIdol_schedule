@@ -13,6 +13,7 @@ import { downloadSharePage } from "./site-title.js?v=1.4-20261101b";
 import { client, save, remove, loadProfiles } from "./data.js?v=1.4-20261101b";
 import { escape as esc, dayKey, time } from "./calendar.js?v=1.4-20261101b";
 import { zoneLabel, validZone } from "./timezone.js?v=1.4-20261101b";
+import { boardNavLabel, watchBoardNav } from "./board-unread.js?v=1.4-20261206a";
 import { bindSorting } from "./sorting.js?v=1.4-20261101b";
 
 export function createAdmin({
@@ -72,7 +73,7 @@ export function createAdmin({
     ]
       .map(
         ([id, name]) =>
-          `<button data-section="${id}" class="${section === id ? "active" : ""}">${name}</button>`,
+          `<button data-section="${id}" class="${section === id ? "active" : ""}" ${id === "reports" ? "data-board-unread-link" : ""}>${id === "reports" ? boardNavLabel(name) : name}</button>`,
       )
       .join("");
     $("#admin-nav")
@@ -88,6 +89,16 @@ export function createAdmin({
             admin();
           }),
       );
+    watchBoardNav({
+      nav: $("#admin-nav"),
+      getUser,
+      boardOpen: section === "reports",
+      fetchBoard: async () => {
+        const { data, error } = await client.rpc("board_feed", {});
+        if (error) throw error;
+        return data;
+      },
+    });
     $("#admin-content").innerHTML = '<p class="muted">正在載入管理資料…</p>';
     try {
       await refresh();

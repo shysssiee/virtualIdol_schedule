@@ -8,7 +8,7 @@ import {createToasts,syncTabs,bindTabs} from './lucian-ui.js?v=1.4-20261101b';
 import { eventState } from './management-state.js?v=1.4-20261101b';
 import { showUrlImport } from "./url-import.js?v=1.4-20261101b";
 import { matchImportGroup, matchImportPlatform } from "./url-import-core.js?v=1.4-20261101b";
-import { groupDay, newEventStatus, duplicates, eventChanges } from "./v14.js?v=1.4-20261101b";
+import { groupDay, newEventStatus, canRegisterLive, duplicates, eventChanges } from "./v14.js?v=1.4-20261206a";
 import { bindGroupPhotos } from "./group-photo.js?v=1.4-20261101b";
 import {
   templateHtml,
@@ -20,8 +20,8 @@ import { startIdleSession } from "./idle-session.js?v=1.4-20261101b";
 
 import { visitorForm } from "./visitor-forms.js?v=1.4-20261101b";
 import { startAutoRefresh } from "./auto-refresh.js?v=1.4-20261101b";
-import { createBoard } from "./board.js?v=1.4-20261101b";
-import { createCollaborator } from "./collaborator.js?v=1.4-20261101b";
+import { createBoard } from "./board.js?v=1.4-20261206a";
+import { createCollaborator } from "./collaborator.js?v=1.4-20261206a";
 import { greeting } from "./greeting.js?v=1.4-20261101b";
 import { memberEntryHtml, bindMemberEntry } from "./member-entry.js?v=1.4-20261101b";
 import { updateSiteMetadata } from "./site-title.js?v=1.4-20261101b";
@@ -39,7 +39,7 @@ import {
   zoneLabel,
   parts,
 } from "./timezone.js?v=1.4-20261101b";
-import { createAdmin } from "./admin.js?v=1.4-20261101b";
+import { createAdmin } from "./admin.js?v=1.4-20261206a";
 import {
   configured,
   client,
@@ -670,10 +670,10 @@ function eventForm(e, initialStart, liveOnly = false, imported = null) {
     return;
   }
   show(
-    `<h2>${e ? "編輯" : "新增"}行程</h2><form id="event-form">${imported ? `<div class="settings-card"><p>已導入 ${esc(imported.platform)} ${esc(imported.channel || imported.host || "")} 的直播資訊。請確認團體、成員、日期與時間；資料尚未發布。</p><label><input type="checkbox" required>我已確認導入資訊與團體選擇</label></div>` : ""}<label>輸入時區<select name="input_timezone"><option value="Asia/Taipei" ${inputZone === "Asia/Taipei" ? "selected" : ""}>台灣時間（UTC+8）</option><option value="Asia/Seoul" ${inputZone === "Asia/Seoul" ? "selected" : ""}>韓國時間（UTC+9）</option></select></label><p class="muted">開始時間依所選輸入時區；儲存後讀者會看到自己的當地時間。</p><label>標題<input name="title" maxlength="160" placeholder="留空自動顯示團體／分類 LIVE" value="${esc(value.title)}"></label><div class="row"><label>團體<select name="group_id">${options("groups", value.group_id)}</select></label><label>活動分類<select name="category_id"></select></label></div>${!e ? '<div class="settings-card"><label>套用過往行程<select id="past-event"></select></label><div class="actions"><button type="button" id="apply-latest">套用最近一次</button><button type="button" id="apply-past">套用選取行程</button></div><p class="muted">保留本次日期，帶入過往時間與設定；標題留空。請確認連結是否適用本次直播。</p></div>' : ""}<label class="members-only-option"><input type="checkbox" name="members_only" ${value.members_only ? "checked" : ""}>會員限定</label><div id="event-members" class="check-list"></div><p class="muted">不勾選成員代表全團。跨團聯動以主辦團體配色，其他參與者填寫於說明。</p><div class="row"><div><label for="event-start">開始時間（依輸入時區）</label><button type="button" id="now-time">現在時間</button><input id="event-start" name="start_at" type="datetime-local" required value="${localInput(value.start_at, inputZone)}"></div></div>${
+    `<h2>${e ? "編輯" : "新增"}行程</h2><form id="event-form">${imported ? `<div class="settings-card"><p>已導入 ${esc(imported.platform)} ${esc(imported.channel || imported.host || "")} 的直播資訊。請確認團體、成員、日期與時間；資料尚未發布。</p><label><input type="checkbox" required>我已確認導入資訊與團體選擇</label></div>` : ""}<label>輸入時區<select name="input_timezone"><option value="Asia/Taipei" ${inputZone === "Asia/Taipei" ? "selected" : ""}>台灣時間（UTC+8）</option><option value="Asia/Seoul" ${inputZone === "Asia/Seoul" ? "selected" : ""}>韓國時間（UTC+9）</option></select></label><p class="muted">開始時間依所選輸入時區；儲存後讀者會看到自己的當地時間。</p><label>標題<input name="title" maxlength="160" placeholder="留空自動顯示團體／分類 LIVE" value="${esc(value.title)}"></label><div class="row"><label>團體<select name="group_id">${options("groups", value.group_id)}</select></label><label>活動分類<select name="category_id"></select></label></div>${!e ? '<div class="settings-card"><label>套用過往行程<select id="past-event"></select></label><div class="actions"><button type="button" id="apply-latest">套用最近一次</button><button type="button" id="apply-past">套用選取行程</button></div><p class="muted">保留本次日期，帶入過往時間與設定；標題留空。請確認連結是否適用本次直播。</p></div>' : ""}<label class="members-only-option"><input type="checkbox" name="members_only" ${value.members_only ? "checked" : ""}>會員限定</label><div id="event-members" class="check-list"></div><p class="muted">不勾選成員代表全團。跨團聯動以主辦團體配色，其他參與者填寫於說明。</p><div class="event-start-field"><label for="event-start">開始時間（依輸入時區）</label><div class="event-start-controls"><input id="event-start" name="start_at" type="datetime-local" required value="${localInput(value.start_at, inputZone)}"><button type="button" id="now-time">現在時間</button>${!e ? '<label class="live-now-option"><input type="checkbox" name="live_now">正在直播中</label>' : ""}</div></div>${
       e
         ? `<label>狀態<select name="status">${[
-            ["scheduled", "預定 / 依時間直播中"],
+            ["scheduled", "預定"],
             ["ended", "已結束"],
             ["cancelled", "已取消"],
           ]
@@ -816,14 +816,17 @@ function eventForm(e, initialStart, liveOnly = false, imported = null) {
       note.textContent = "請選擇開始時間";
       return;
     }
-    if (note)
-      note.textContent =
-        "狀態自動判定：" +
-        (newEventStatus(
-          fromLocal(form.elements.start_at.value, formZone).toISOString(),
-        ) === "ended"
-          ? "已結束（補登過往直播）"
-          : "預定直播");
+    if (!note) return;
+    const start = fromLocal(form.elements.start_at.value, formZone);
+    if (form.elements.live_now.checked) {
+      note.textContent = t(canRegisterLive(start)
+        ? "儲存後立即顯示直播中"
+        : "請把直播開始時間設在過去兩小時內，或選擇現在時間。");
+      return;
+    }
+    note.textContent = t(newEventStatus(start) === "ended"
+      ? "狀態自動判定：已結束（補登過往直播）"
+      : "狀態自動判定：預定直播");
   }
   let reloadTemplates = null;
   if (!e) {
@@ -880,7 +883,30 @@ function eventForm(e, initialStart, liveOnly = false, imported = null) {
       },
     });
     reloadTemplates();
-    form.elements.start_at.addEventListener("input", updateAutomaticStatus);
+    const startField = form.elements.start_at;
+    const liveField = form.elements.live_now;
+    let replacedStart = null;
+    startField.addEventListener("input", () => {
+      replacedStart = null;
+      updateAutomaticStatus();
+    });
+    liveField.addEventListener("change", () => {
+      if (liveField.checked) {
+        const previous = startField.value;
+        const now = new Date();
+        if (!previous || fromLocal(previous, formZone) > now) {
+          startField.value = localInput(now, formZone);
+          replacedStart = { previous, value: startField.value, zone: formZone };
+        }
+      } else if (replacedStart) {
+        const { previous, value, zone } = replacedStart;
+        if (formZone === zone && startField.value === value)
+          startField.value = previous;
+        replacedStart = null;
+      }
+      $("#form-error").textContent = "";
+      updateAutomaticStatus();
+    });
     updateAutomaticStatus();
   }
   $("#now-time").onclick = () => {
@@ -925,7 +951,10 @@ function eventForm(e, initialStart, liveOnly = false, imported = null) {
     button.disabled = true;
     try {
       const f = new FormData(form),
-        start = fromLocal(f.get("start_at"), formZone);
+        start = fromLocal(f.get("start_at"), formZone),
+        liveNow = !e && f.has("live_now");
+      if (liveNow && !canRegisterLive(start))
+        throw Error(t("請把直播開始時間設在過去兩小時內，或選擇現在時間。"));
       const links = [...form.querySelectorAll("[data-platform-url]")]
         .filter((i) => i.value.trim())
         .map((i) => {
@@ -963,7 +992,7 @@ function eventForm(e, initialStart, liveOnly = false, imported = null) {
           input_timezone: formZone,
           start_at: start.toISOString(),
           end_at: null,
-          status: e ? f.get("status") : newEventStatus(start.toISOString()),
+          status: e ? f.get("status") : newEventStatus(start, Date.now(), liveNow),
           description: f.get("description"),
           links,
           created_by: e?.created_by || me.id,

@@ -577,11 +577,6 @@ form .row {
 footer > span:last-child {
   text-align: right;
 }
-#now-time {
-  font-size: 12px;
-  padding: 4px 8px;
-  margin-left: 6px;
-}
 .admin-row button {
   font-size: 12px;
 }
@@ -1462,6 +1457,41 @@ td button {
   padding: 3px 7px;
   margin-left: 8px;
   vertical-align: middle;
+}
+.event-start-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+}
+.event-start-controls #event-start {
+  flex: 1 1 12rem;
+  width: auto;
+  min-width: min(100%, 12rem);
+  margin: 0;
+}
+.event-start-controls #now-time {
+  flex: 0 0 auto;
+  font-size: 13px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.event-start-controls > .live-now-option {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  white-space: nowrap;
+}
+.event-start-controls .live-now-option input {
+  width: auto;
+  margin: 0;
+}
+@media (max-width: 440px) {
+  .event-start-controls #event-start {
+    flex-basis: 100%;
+  }
 }
 .members-only-option {
   display: flex;

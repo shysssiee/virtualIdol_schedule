@@ -93,6 +93,11 @@ const rows = `
 即將直播|Starting soon|곧 시작|まもなく配信
 預定|Scheduled|예정|配信予定
 預定直播|Scheduled|방송 예정|配信予定
+正在直播中|Already live|현재 방송 중|配信中
+儲存後立即顯示直播中|Show as live as soon as you save|저장하면 바로 방송 중으로 표시됩니다|保存するとすぐに配信中と表示されます
+請把直播開始時間設在過去兩小時內，或選擇現在時間。|Use a start time within the past two hours, or choose the current time.|시작 시간을 최근 2시간 이내로 설정하거나 현재 시간을 선택하세요.|開始時刻を過去2時間以内に設定するか、現在時刻を選択してください。
+狀態自動判定：已結束（補登過往直播）|Automatic status: Ended (past stream)|자동 상태: 종료됨 (지난 방송 등록)|自動ステータス：終了（過去の配信）
+狀態自動判定：預定直播|Automatic status: Scheduled|자동 상태: 방송 예정|自動ステータス：配信予定
 已結束|Ended|종료됨|終了
 已取消|Cancelled|취소됨|中止
 全團|All members|전체 멤버|全員

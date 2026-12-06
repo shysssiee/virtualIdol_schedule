@@ -5,6 +5,7 @@ import { paginate, pageSizeOptions } from "./pagination.js?v=1.4-20261101b";
 import { accountPage } from "./account.js?v=1.4-20261101b";
 import { client } from "./data.js?v=1.4-20261101b";
 import { escape as esc, time, dayKey } from "./calendar.js?v=1.4-20261101b";
+import { boardNavLabel, watchBoardNav } from "./board-unread.js?v=1.4-20261206a";
 import { memberEntryHtml, bindMemberEntry } from "./member-entry.js?v=1.4-20261101b";
 export function createCollaborator({
   isLive,
@@ -56,7 +57,7 @@ export function createCollaborator({
     ]
       .map(
         ([id, name]) =>
-          `<button data-collab-section="${id}" class="${section === id ? "active" : ""}">${name}</button>`,
+          `<button data-collab-section="${id}" class="${section === id ? "active" : ""}" ${id === "board" ? "data-board-unread-link" : ""}>${id === "board" ? boardNavLabel(name) : name}</button>`,
       )
       .join("");
     document.querySelectorAll("[data-collab-section]").forEach(
@@ -67,6 +68,16 @@ export function createCollaborator({
           render().catch((e) => toast(e.message));
         }),
     );
+    watchBoardNav({
+      nav: document.querySelector("#admin-nav"),
+      getUser,
+      boardOpen: section === "board",
+      fetchBoard: async () => {
+        const { data, error } = await client.rpc("board_feed", {});
+        if (error) throw error;
+        return data;
+      },
+    });
     const r = root();
     if (section === "home") {
       backendHome(root());

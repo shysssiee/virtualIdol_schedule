@@ -1,6 +1,7 @@
 import { paginate, pageSizeOptions } from "./pagination.js?v=1.4-20261101b";
 import { client } from "./data.js?v=1.4-20261101b";
 import { escape as esc } from "./calendar.js?v=1.4-20261101b";
+import { boardReadKey, markBoardSeen } from "./board-unread.js?v=1.4-20261206a";
 export function createBoard({ getUser, show, toast }) {
   const $ = (s) => document.querySelector(s);
   async function rpc(name, args = {}) {
@@ -35,10 +36,16 @@ export function createBoard({ getUser, show, toast }) {
     };
   }
   async function list(root) {
+    const viewer = getUser();
     root.innerHTML =
       "<h1>建議／問題留言板</h1><p>一般留言與問題回報供站主和協作者查看；協作者申請僅站主可查看。</p>";
+    const heading = root.firstElementChild;
+    const stillViewing = () => root.firstElementChild === heading &&
+      !root.closest("#admin-workspace")?.hidden &&
+      boardReadKey(getUser()) === boardReadKey(viewer);
     try {
       const rows = await rpc("board_feed");
+      if (!stillViewing()) return;
       let page = 0,
         size = 10;
       root.insertAdjacentHTML(
@@ -97,7 +104,9 @@ export function createBoard({ getUser, show, toast }) {
         render();
       };
       render();
+      markBoardSeen(viewer, rows);
     } catch (e) {
+      if (!stillViewing()) return;
       root.insertAdjacentHTML(
         "beforeend",
         `<p class="error">${esc(e.message)}；請確認本次 upgrade-v1.2-r7-public-forms.sql 已執行。</p>`,
